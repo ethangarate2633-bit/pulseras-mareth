@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ver mi pedido · Pulseras Mareth</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7a1f2b">
+<link rel="stylesheet" href="shared.css?v=7">
+<style>
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 60px; }
+  header { text-align: center; margin-bottom: 20px; }
+  header .logo { margin: 0 auto 12px; }
+  header h1 { margin: 0; font-size: 24px; color: var(--burdeo); }
+  header p { margin: 6px 0 0; color: var(--gris); font-size: 14px; }
+  .caja { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 18px; margin-bottom: 14px; }
+  .error { color: #b3261e; font-size: 14px; margin: 0 0 12px; }
+  .cab { display: flex; justify-content: space-between; align-items: baseline; }
+  .cab b { font-size: 22px; letter-spacing: .03em; }
+  .cab span { font-size: 13px; color: var(--gris); }
+  .mensaje { border-radius: 12px; padding: 14px; margin: 14px 0; font-size: 15px; }
+  .mensaje b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .m-Nuevo { background: #fff3cd; border: 1px solid #f0d68a; color: #5c4700; }
+  .m-Pagado, .m-Tejiendo { background: #e7f0fd; border: 1px solid #b6cff5; color: #163d78; }
+  .m-Listo, .m-Entregado { background: #e6f4e7; border: 1px solid #b4dcb6; color: #1d5320; }
+  .m-Cancelado { background: #eee; border: 1px solid #ddd; color: #555; }
+  /* Línea de tiempo */
+  .pasos { list-style: none; margin: 16px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .pasos li { text-align: center; font-size: 11px; color: var(--gris); position: relative; padding-top: 30px; }
+  .pasos li::before { content: ""; position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 18px; height: 18px;
+                      border-radius: 50%; background: #fff; border: 2px solid var(--linea); z-index: 1; }
+  .pasos li::after { content: ""; position: absolute; top: 14px; left: -50%; width: 100%; height: 3px; background: var(--linea); }
+  .pasos li:first-child::after { display: none; }
+  .pasos li.hecho { color: var(--tinta); font-weight: 600; }
+  .pasos li.hecho::before { background: var(--burdeo); border-color: var(--burdeo); }
+  .pasos li.hecho::after { background: var(--burdeo); }
+  .items { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 6px; }
+  .items li { background: #faf6f1; border-radius: 10px; padding: 8px 10px; }
+  .total { display: flex; justify-content: space-between; font-weight: 700; margin-top: 12px; }
+  .datos { background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 10px; }
+  .datos dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; }
+  .datos dt { color: var(--gris); } .datos dd { margin: 0; font-weight: 600; word-break: break-all; }
+  a.btn { display: block; text-align: center; text-decoration: none; margin-top: 10px; }
+  .volver { display: block; text-align: center; margin-top: 18px; color: var(--burdeo); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><div><small>PULSERAS</small><b>MARETH</b><i>—♡—</i></div></div>
+    <h1 class="marca">Ver mi pedido</h1>
+    <p>Revisa en qué va tu pulsera</p>
+  </header>
+
+  <form class="caja" id="form" novalidate>
+    <div class="campo">
+      <label for="id">Número de pedido</label>
+      <input id="id" placeholder="Ej: M-0012" autocapitalize="characters" autocomplete="off" maxlength="10" required>
+    </div>
+    <div class="campo">
+      <label for="ig">Tu Instagram</label>
+      <input id="ig" placeholder="@tuusuario" autocapitalize="off" autocorrect="off" maxlength="40" required>
+      <span class="ayuda">El mismo que usaste al hacer el pedido.</span>
+    </div>
+    <p class="error oculto" id="error"></p>
+    <button class="btn" style="width:100%" id="buscar">Ver estado</button>
+  </form>
+
+  <section id="resultado" class="oculto"></section>
+  <a class="volver" href="./">← Volver a la tienda</a>
+</main>
+
+<script src="config.js?v=7"></script>
+<script src="api.js?v=7"></script>
+<script>
+(function () {
+  const C = window.MARETH, API = window.MarethAPI;
+  const $ = (id) => document.getElementById(id);
+  const clp = (n) => "$" + Number(n || 0).toLocaleString("es-CL");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const dm = `https://ig.me/m/${encodeURIComponent(C.INSTAGRAM)}`;
+
+  const PASOS = ["Nuevo", "Pagado", "Tejiendo", "Listo", "Entregado"];
+  const NOMBRE_PASO = { Nuevo: "Pedido", Pagado: "Pagado", Tejiendo: "Tejiendo", Listo: "Listo", Entregado: "Entregado" };
+  const MENSAJES = {
+    Nuevo: ["Esperando tu pago", "Aún no confirmamos tu transferencia. Cuando la hagas, envíanos el comprobante por DM con tu número de pedido."],
+    Pagado: ["¡Pago recibido!", "Tu pedido está confirmado. Pronto empezamos a tejer tu pulsera."],
+    Tejiendo: ["Estamos tejiendo tu pulsera", "Tu pulsera se está haciendo a mano. Te avisamos cuando esté lista."],
+    Listo: ["¡Tu pulsera está lista!", "Escríbenos por DM para coordinar el retiro en la USACH."],
+    Entregado: ["Pedido entregado", "¡Gracias por tu compra! Esperamos que te encante tu pulsera. 💌"],
+    Cancelado: ["Pedido cancelado", "Este pedido fue cancelado. Si crees que es un error, escríbenos por DM."],
+  };
+
+  function datosTransferencia(p) {
+    const T = C.TRANSFERENCIA;
+    if (/^0*$/.test(T.numero)) return `<div class="datos">Te enviaremos los datos para transferir por DM de Instagram.</div>`;
+    return `<div class="datos"><b>Datos para transferir</b><dl>
+      <dt>Monto</dt><dd>${clp(p.total)}</dd><dt>Nombre</dt><dd>${esc(T.nombre)}</dd><dt>RUT</dt><dd>${esc(T.rut)}</dd>
+      <dt>Banco</dt><dd>${esc(T.banco)}</dd><dt>Cuenta</dt><dd>${esc(T.tipo)}</dd><dt>Número</dt><dd>${esc(T.numero)}</dd>
+      <dt>Correo</dt><dd>${esc(T.correo)}</dd><dt>Comentario</dt><dd>${esc(p.id)}</dd></dl></div>`;
+  }
+
+  function mostrar(p) {
+    const [titulo, texto] = MENSAJES[p.estado] || ["Estado: " + p.estado, ""];
+    const idx = PASOS.indexOf(p.estado);
+    const f = new Date(p.fecha);
+    $("resultado").innerHTML = `<div class="caja">
+      <div class="cab"><b>${esc(p.id)}</b><span>${isNaN(f) ? "" : f.toLocaleDateString("es-CL", { day: "numeric", month: "long" })}</span></div>
+      ${p.estado !== "Cancelado" ? `<ol class="pasos">${PASOS.map((s, i) => `<li class="${i <= idx ? "hecho" : ""}">${NOMBRE_PASO[s]}</li>`).join("")}</ol>` : ""}
+      <div class="mensaje m-${esc(p.estado)}"><b>${esc(titulo)}</b>${esc(texto)}</div>
+      ${p.estado === "Nuevo" ? datosTransferencia(p) : ""}
+      <ul class="items">${(p.items || []).map((it) => `<li>${Number(it.cantidad) || 1}× ${esc(it.nombre)}</li>`).join("")}</ul>
+      <div class="total"><span>Total</span><span class="precio">${clp(p.total)}</span></div>
+      <a class="btn" href="${dm}" target="_blank" rel="noopener">${p.estado === "Nuevo" ? "Enviar comprobante por Instagram" : "Escríbenos por Instagram"}</a>
+    </div>`;
+    $("resultado").classList.remove("oculto");
+  }
+
+  async function buscar() {
+    const id = $("id").value.trim(), ig = $("ig").value.trim();
+    const err = $("error");
+    if (!id || !ig) { err.textContent = "Escribe tu número de pedido y tu Instagram."; err.classList.remove("oculto"); return; }
+    err.classList.add("oculto");
+    $("buscar").disabled = true; $("buscar").textContent = "Buscando…";
+    try {
+      mostrar(await API.consultar(id, ig));
+      history.replaceState(null, "", "?id=" + encodeURIComponent(id.toUpperCase()) + "&ig=" + encodeURIComponent(ig.replace(/^@+/, "")));
+    } catch (e) {
+      $("resultado").classList.add("oculto");
+      err.textContent = e.message && !/fetch/i.test(e.message) ? e.message : "No pudimos consultar. Revisa tu conexión e inténtalo de nuevo.";
+      err.classList.remove("oculto");
+    } finally {
+      $("buscar").disabled = false; $("buscar").textContent = "Ver estado";
+    }
+  }
+
+  $("form").onsubmit = (e) => { e.preventDefault(); buscar(); };
+
+  // Si viene desde el link de confirmación (?id=...&ig=...), busca solo
+  const q = new URLSearchParams(location.search);
+  if (q.get("id") && q.get("ig")) { $("id").value = q.get("id"); $("ig").value = "@" + q.get("ig"); buscar(); }
+})();
+</script>
+</body>
+</html>
