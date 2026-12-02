@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Panel · Pulseras Mareth</title>
 <meta name="theme-color" content="#7a1f2b">
-<link rel="stylesheet" href="shared.css?v=4">
+<link rel="stylesheet" href="shared.css?v=5">
 <style>
   body { background: #f6f0ea; }
   .top { background: var(--burdeo); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 5; }
@@ -74,7 +74,7 @@
   <main>
     <div class="aviso oculto" id="demo">Modo demo: abre la tienda (index.html) en otra pestaña de este navegador, haz un pedido y mira cómo aparece aquí al instante.</div>
     <div class="resumen">
-      <div class="kpi"><span>Nuevos</span><b id="k-nuevos">0</b></div>
+      <div class="kpi"><span>Esperando pago</span><b id="k-nuevos">0</b></div>
       <div class="kpi"><span>Por entregar</span><b id="k-pend">0</b></div>
       <div class="kpi"><span>Pulseras pendientes</span><b id="k-puls">0</b></div>
       <div class="kpi"><span>Vendido (entregado)</span><b id="k-venta">$0</b></div>
@@ -84,8 +84,8 @@
   </main>
 </div>
 
-<script src="config.js?v=4"></script>
-<script src="api.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="api.js?v=5"></script>
 <script>
 (function () {
   const C = window.MARETH, API = window.MarethAPI;
@@ -93,6 +93,7 @@
   const clp = (n) => "$" + Number(n || 0).toLocaleString("es-CL");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ESTADOS = ["Nuevo", "Pagado", "Tejiendo", "Listo", "Entregado", "Cancelado"];
+  const etiqueta = (e) => (e === "Nuevo" ? "Esperando pago" : e);
   const INTERVALO = 5000; // ms entre consultas al servidor
   let clave = sessionStorage.getItem("mareth_clave") || "";
   let pedidos = [], conocidos = null, filtro = "Activos", avisos = false;
@@ -166,7 +167,7 @@
 
   function renderFiltros() {
     const fs = ["Activos", ...ESTADOS, "Todos"];
-    $("filtros").innerHTML = fs.map((f) => `<button aria-pressed="${f === filtro}" data-f="${f}">${f}</button>`).join("");
+    $("filtros").innerHTML = fs.map((f) => `<button aria-pressed="${f === filtro}" data-f="${f}">${etiqueta(f)}</button>`).join("");
     $("filtros").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; renderFiltros(); render(); };
   }
 
@@ -200,7 +201,7 @@
           ${wsp ? ` · <a href="https://wa.me/${wsp}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>
         <ul>${p.items.map(itemHTML).join("")}</ul>
         <div class="pie"><span><span class="total">${clp(p.total)}</span> · ${esc(p.pago)}</span>
-          <select data-id="${esc(p.id)}" aria-label="Estado del pedido ${esc(p.id)}">${ESTADOS.map((e) => `<option ${e === p.estado ? "selected" : ""}>${e}</option>`).join("")}</select></div>
+          <select data-id="${esc(p.id)}" aria-label="Estado del pedido ${esc(p.id)}">${ESTADOS.map((e) => `<option value="${e}" ${e === p.estado ? "selected" : ""}>${etiqueta(e)}</option>`).join("")}</select></div>
       </article>`;
     }).join("");
   }
