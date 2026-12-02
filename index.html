@@ -354,7 +354,9 @@
       <p>Tu número de pedido es</p>
       <div class="num">${esc(r.id)}</div>
       <p>Total: <b class="precio">${clp(r.total)}</b></p>
-      ${pedido.pago === "Transferencia" ? `
+      ${pedido.pago === "Transferencia" && /^0*$/.test(T.numero) ? `
+        <div class="datos">Te enviaremos los datos para transferir por DM de Instagram.</div>` :
+      pedido.pago === "Transferencia" ? `
         <div class="datos"><b>Datos para transferir</b>
           <dl><dt>Nombre</dt><dd>${esc(T.nombre)}</dd><dt>RUT</dt><dd>${esc(T.rut)}</dd><dt>Banco</dt><dd>${esc(T.banco)}</dd>
           <dt>Cuenta</dt><dd>${esc(T.tipo)}</dd><dt>Número</dt><dd>${esc(T.numero)}</dd><dt>Correo</dt><dd>${esc(T.correo)}</dd>
