@@ -19,12 +19,12 @@ window.MARETH = {
   // Datos de transferencia que se muestran al final si la clienta elige transferencia.
   // ⚠️ Completa con tus datos reales.
   TRANSFERENCIA: {
-    nombre: "NOMBRE TITULAR",
-    rut: "11.111.111-1",
-    banco: "Banco",
-    tipo: "Cuenta RUT / Vista",
-    numero: "000000000",
-    correo: "correo@ejemplo.cl",
+    nombre: "Ethan Garate",
+    rut: "21.836.477-2",
+    banco: "Banco de Chile",
+    tipo: "Cuenta Vista",
+    numero: "00-017-53240-36",
+    correo: "ethan.garate963@gmail.com",
   },
 
   // Materiales para pulseras personalizadas
@@ -62,8 +62,8 @@ window.MARETH = {
   // Modelos estándar. Precio fijo PRECIO_ESTANDAR.
   // "foto": imagen en la carpeta img/. "nota": aclaración opcional (ej. cuál de la foto).
   ESTANDAR: [
-    { id: "roja-azul",    nombre: "Tejida roja y azul marino", foto: "img/roja-azul.jpg",         colores: ["#c62828", "#1b2340"] },
-    { id: "azul-blanca",  nombre: "Tejida azul y blanca",      foto: "img/azul-blanca.jpg",       colores: ["#1f3a6b", "#f4f1ea"] },
+    { id: "roja-azul",    nombre: "Pulsera de la U",           foto: "img/roja-azul.jpg",         colores: ["#c62828", "#1b2340"] },
+    { id: "azul-blanca",  nombre: "Pulsera de la UC",          foto: "img/azul-blanca.jpg",       colores: ["#1f3a6b", "#f4f1ea"] },
     { id: "cian",         nombre: "Tejida cian",               foto: "img/cian.jpg",              colores: ["#2a8f95", "#2a8f95"] },
     { id: "roja",         nombre: "Delgada roja",              foto: "img/roja.jpg",              colores: ["#b71c1c", "#b71c1c"] },
     { id: "negra-nudos",  nombre: "Nudos negra",               foto: "img/negra-nudos.jpg",       colores: ["#1c1c1c", "#1c1c1c"] },
