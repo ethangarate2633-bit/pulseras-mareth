@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulseras Mareth · Pedidos</title>
+<meta name="description" content="Pulseras hechas a mano. Pide la tuya y retírala en la USACH.">
+<meta name="theme-color" content="#7a1f2b">
+<link rel="stylesheet" href="shared.css">
+<style>
+  main { max-width: 560px; margin: 0 auto; padding: 0 16px 120px; }
+  header { text-align: center; padding: 28px 16px 8px; }
+  header .logo { margin: 0 auto 12px; }
+  header h1 { margin: 0; font-size: 26px; color: var(--burdeo); }
+  header p { margin: 6px 0 0; color: var(--gris); font-size: 14px; }
+  .demo { background: #fff3cd; border: 1px solid #f0d68a; color: #6b5300; font-size: 13px;
+          padding: 8px 12px; border-radius: 10px; margin: 12px 0 0; text-align: center; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--papel);
+          border: 1px solid var(--linea); border-radius: 999px; padding: 5px; margin: 20px 0 18px;
+          position: sticky; top: 8px; z-index: 5; box-shadow: 0 4px 14px rgba(60,20,25,.06); }
+  .tabs button { border: 0; background: transparent; padding: 11px 8px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .tabs button[aria-selected="true"] { background: var(--burdeo); color: #fff; }
+  .tabs small { display: block; font-weight: 500; font-size: 11px; opacity: .8; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden;
+          display: flex; flex-direction: column; }
+  .card .img { aspect-ratio: 1; background: linear-gradient(160deg,#fff,#f3e9de); display: grid; place-items: center; }
+  .card .img svg { width: 88%; }
+  .card .img img { width: 100%; height: 100%; object-fit: cover; }
+  .card .info { padding: 10px 12px 12px; display: grid; gap: 8px; flex: 1; align-content: space-between; }
+  .card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card .precio { color: var(--burdeo); font-weight: 700; }
+  .card .btn { padding: 9px 12px; font-size: 13px; }
+  .condicion { background: #fff; border: 1px solid var(--linea); border-left: 4px solid var(--dorado); border-radius: 12px;
+               padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: var(--gris); display: grid; gap: 2px; }
+  .condicion b { color: var(--burdeo); font-size: 14px; }
+  .card .cond { font-size: 11px; color: var(--gris); line-height: 1.35; margin: 0; }
+  .card .sub { font-size: 11px; color: var(--gris); margin: 2px 0 0; }
+  .nota { font-size: 13px; color: var(--gris); text-align: center; margin: 16px 0 0; }
+
+  .panel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 18px; }
+  .preview { aspect-ratio: 16/10; background: linear-gradient(160deg,#fff,#f3e9de); border-radius: 12px;
+             display: grid; place-items: center; margin-bottom: 8px; }
+  .preview svg { width: 78%; }
+  .resumen-diseno { text-align: center; font-size: 13px; color: var(--gris); margin: 0 0 18px; min-height: 1.2em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--linea); background: #fff; border-radius: 999px; padding: 9px 14px; font-size: 14px; }
+  .chip[aria-pressed="true"] { border-color: var(--burdeo); background: #7a1f2b12; color: var(--burdeo); font-weight: 600; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--linea);
+        position: relative; }
+  .sw[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--burdeo); }
+  .sw[aria-pressed="true"]::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+        color: #fff; font-weight: 700; text-shadow: 0 0 3px #000; }
+  .sw.ninguno { background: repeating-linear-gradient(45deg,#fff 0 5px,#eee 5px 10px); }
+  .sw-label { font-size: 12px; color: var(--gris); }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  /* Barra inferior */
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+           background: linear-gradient(transparent, var(--crema) 30%); z-index: 10; }
+  .barra .btn { width: 100%; max-width: 528px; margin: 0 auto; display: flex; justify-content: space-between;
+                box-shadow: 0 8px 24px rgba(122,31,43,.3); }
+
+  /* Hoja del pedido */
+  .velo { position: fixed; inset: 0; background: rgba(30,10,12,.45); z-index: 20; }
+  .hoja { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow: auto; z-index: 21;
+          background: var(--crema); border-radius: 22px 22px 0 0; padding: 8px 16px 24px; }
+  .hoja .cont { max-width: 528px; margin: 0 auto; }
+  .agarre { width: 40px; height: 5px; background: var(--linea); border-radius: 9px; margin: 6px auto 12px; }
+  .hoja h2 { font-size: 20px; margin: 4px 0 14px; color: var(--burdeo); }
+  .item { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center;
+          padding: 10px 0; border-bottom: 1px solid var(--linea); }
+  .item .mini { width: 56px; height: 56px; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+  .item .mini svg { width: 92%; } .item .mini img { width: 100%; height: 100%; object-fit: cover; }
+  .item h4 { margin: 0 0 2px; font-size: 14px; }
+  .item p { margin: 0; font-size: 12px; color: var(--gris); }
+  .cant { display: flex; align-items: center; gap: 6px; }
+  .cant button { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--linea); background: #fff; }
+  .total { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; padding: 14px 0; }
+  .radios { display: grid; gap: 8px; }
+  .radio { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--linea); background: #fff;
+           border-radius: 12px; padding: 12px; cursor: pointer; }
+  .radio:has(input:checked) { border-color: var(--burdeo); background: #7a1f2b0a; }
+  .radio input { accent-color: var(--burdeo); margin-top: 3px; }
+  .radio span small { display: block; color: var(--gris); font-size: 12px; }
+  .retiro { background: #fff; border: 1px dashed var(--dorado); border-radius: 12px; padding: 12px; font-size: 13px; margin-bottom: 14px; }
+  .hp { position: absolute; left: -9999px; }
+  .error { color: #b3261e; font-size: 13px; margin: 0 0 10px; }
+
+  /* Confirmación */
+  .ok { text-align: center; padding: 30px 6px; }
+  .ok .check { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 34px;
+               display: grid; place-items: center; margin: 0 auto 14px; }
+  .ok h2 { margin: 0 0 6px; color: var(--burdeo); }
+  .num { font-size: 28px; font-weight: 800; letter-spacing: .04em; margin: 8px 0; }
+  .datos { text-align: left; background: #fff; border: 1px solid var(--linea); border-radius: 12px; padding: 14px; margin: 16px 0; font-size: 14px; }
+  .datos dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 0; }
+  .datos dt { color: var(--gris); } .datos dd { margin: 0; font-weight: 600; word-break: break-all; }
+  .ok .btn { display: block; width: 100%; margin-top: 10px; text-decoration: none; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--tinta); color: #fff;
+           padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 30; transition: opacity .3s; }
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <div class="logo"><div><small>PULSERAS</small><b>MARETH</b><i>—♡—</i></div></div>
+    <h1 class="marca">Pulseras Mareth</h1>
+    <p>Hechas a mano · Retiro en la USACH</p>
+    <div id="demo" class="demo oculto">Modo demo: los pedidos solo se guardan en este navegador.</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-est" aria-selected="true">Modelos<small id="p-est"></small></button>
+    <button role="tab" id="tab-per" aria-selected="false">Diseña la tuya<small id="p-per"></small></button>
+  </div>
+
+  <section id="sec-est">
+    <div class="condicion"><b>Estándar · <span class="precio" id="c-est-p"></span></b><span id="c-est"></span></div>
+    <div class="grid" id="grid"></div>
+    <p class="nota">¿Quieres otro color o material? Diseña la tuya en la otra pestaña.</p>
+  </section>
+
+  <section id="sec-per" class="oculto">
+    <div class="condicion"><b>Personalizada · <span class="precio" id="c-per-p"></span></b><span id="c-per"></span></div>
+    <div class="panel">
+      <div class="preview" id="preview"></div>
+      <p class="resumen-diseno" id="resumen"></p>
+
+      <div class="campo"><label>Material</label><div class="chips" id="materiales"></div></div>
+      <div class="campo" id="campo-ancho"><label>Grosor del hilo</label><div class="chips" id="anchos"></div></div>
+      <div class="campo"><label>Color principal</label><div class="swatches" id="color1"></div></div>
+      <div class="campo"><label>Segundo color <span class="sw-label">(opcional)</span></label><div class="swatches" id="color2"></div></div>
+      <div class="campo">
+        <label for="muneca">Medida de tu muñeca</label>
+        <input id="muneca" inputmode="decimal" maxlength="20" placeholder="Ej: 16 cm (si no sabes, déjalo vacío)">
+        <span class="ayuda">Todas son ajustables con nudo corredizo.</span>
+      </div>
+      <div class="campo">
+        <label for="idea">¿Algún detalle extra?</label>
+        <textarea id="idea" rows="2" maxlength="300" placeholder="Ej: que el rojo sea el borde, nudo más largo…"></textarea>
+      </div>
+      <button class="btn" style="width:100%" id="agregar-per">Agregar al pedido · <span class="precio" id="p-per2"></span></button>
+    </div>
+  </section>
+</main>
+
+<div class="barra oculto" id="barra"><button class="btn" id="ver-pedido"><span id="barra-txt"></span><span class="precio" id="barra-total"></span></button></div>
+
+<div class="velo oculto" id="velo"></div>
+<div class="hoja oculto" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo">
+  <div class="cont">
+    <div class="agarre"></div>
+    <div id="paso-pedido">
+      <h2 id="hoja-titulo">Tu pedido</h2>
+      <div id="items"></div>
+      <div class="total"><span>Total</span><span class="precio" id="total"></span></div>
+
+      <form id="form" novalidate>
+        <div class="retiro">📍 <span id="retiro-txt"></span></div>
+        <div class="campo"><label for="nombre">Tu nombre</label><input id="nombre" required maxlength="60" autocomplete="name"></div>
+        <div class="campo">
+          <label for="ig">Tu Instagram</label>
+          <input id="ig" required maxlength="40" placeholder="@tuusuario" autocapitalize="off" autocorrect="off">
+          <span class="ayuda">Te escribiremos por DM para coordinar el retiro.</span>
+        </div>
+        <div class="campo"><label for="wsp">WhatsApp <span class="sw-label">(opcional)</span></label><input id="wsp" type="tel" maxlength="20" placeholder="+56 9 …"></div>
+        <div class="campo">
+          <label>¿Cómo pagas?</label>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="pago" value="Transferencia" checked><span>Transferencia<small>Te mostramos los datos al confirmar.</small></span></label>
+            <label class="radio"><input type="radio" name="pago" value="Efectivo"><span>Efectivo al retirar<small>Pagas cuando te entreguemos la pulsera.</small></span></label>
+          </div>
+        </div>
+        <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="error oculto" id="error"></p>
+        <button class="btn" style="width:100%" id="enviar" type="submit">Enviar pedido</button>
+        <button class="btn sec" style="width:100%;margin-top:8px" type="button" id="seguir">Seguir mirando</button>
+      </form>
+    </div>
+    <div id="paso-ok" class="ok oculto"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="pulsera.js"></script>
+<script>
+(function () {
+  const C = window.MARETH, API = window.MarethAPI;
+  const $ = (id) => document.getElementById(id);
+  const clp = (n) => "$" + n.toLocaleString("es-CL");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let carrito = [];
+
+  if (API.demo) $("demo").classList.remove("oculto");
+  $("p-est").textContent = clp(C.PRECIO_ESTANDAR);
+  $("p-per").textContent = clp(C.PRECIO_PERSONALIZADA);
+  $("p-per2").textContent = clp(C.PRECIO_PERSONALIZADA);
+  $("retiro-txt").textContent = C.RETIRO;
+  $("c-est-p").textContent = clp(C.PRECIO_ESTANDAR);
+  $("c-per-p").textContent = clp(C.PRECIO_PERSONALIZADA);
+  $("c-est").textContent = C.CONDICION_ESTANDAR;
+  $("c-per").textContent = C.CONDICION_PERSONALIZADA;
+
+  // --- Pestañas
+  function tab(per) {
+    $("tab-est").setAttribute("aria-selected", !per);
+    $("tab-per").setAttribute("aria-selected", per);
+    $("sec-est").classList.toggle("oculto", per);
+    $("sec-per").classList.toggle("oculto", !per);
+  }
+  $("tab-est").onclick = () => tab(false);
+  $("tab-per").onclick = () => tab(true);
+
+  // --- Modelos estándar
+  function imgModelo(m) {
+    return m.foto ? `<img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy">` : pulseraSVG(m.colores[0], m.colores[1]);
+  }
+  $("grid").innerHTML = C.ESTANDAR.map((m) => `
+    <article class="card">
+      <div class="img">${imgModelo(m)}</div>
+      <div class="info">
+        <div><h3>${esc(m.nombre)}</h3>${m.nota ? `<p class="sub">${esc(m.nota)}</p>` : ""}</div>
+        <p class="cond">Estándar · hecha a mano, sin encargo previo</p>
+        <div class="fila"><span class="precio">${clp(C.PRECIO_ESTANDAR)}</span>
+        <button class="btn" data-id="${esc(m.id)}">Agregar</button></div>
+      </div>
+    </article>`).join("");
+  $("grid").onclick = (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    const m = C.ESTANDAR.find((x) => x.id === b.dataset.id);
+    const ya = carrito.find((x) => x.tipo === "estandar" && x.modelo === m.id);
+    if (ya) ya.cantidad++; else carrito.push({ tipo: "estandar", modelo: m.id, nombre: m.nombre, cantidad: 1 });
+    actualizar(); toast("Agregada: " + m.nombre);
+  };
+
+  // --- Diseño personalizado
+  const d = { material: "chino", ancho: "2 mm", color1: "Rojo", color2: "" };
+  function chips(cont, opciones, actual, onPick) {
+    cont.innerHTML = opciones.map(([v, t]) => `<button type="button" class="chip" aria-pressed="${v === actual}" data-v="${esc(v)}">${esc(t)}</button>`).join("");
+    cont.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) onPick(b.dataset.v); };
+  }
+  function swatches(cont, colores, actual, conNinguno, onPick) {
+    let h = conNinguno ? `<button type="button" class="sw ninguno" title="Sin segundo color" aria-label="Sin segundo color" aria-pressed="${actual === ""}" data-v=""></button>` : "";
+    h += Object.entries(colores).map(([n, hex]) => `<button type="button" class="sw" style="background:${hex}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${n === actual}" data-v="${esc(n)}"></button>`).join("");
+    cont.innerHTML = h;
+    cont.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) onPick(b.dataset.v); };
+  }
+  function renderDiseno() {
+    const mat = C.MATERIALES[d.material];
+    if (!mat.anchos.includes(d.ancho)) d.ancho = mat.anchos[mat.anchos.length - 1];
+    if (!mat.colores[d.color1]) d.color1 = Object.keys(mat.colores)[0];
+    if (d.color2 && !mat.colores[d.color2]) d.color2 = "";
+    chips($("materiales"), Object.entries(C.MATERIALES).map(([k, m]) => [k, m.nombre]), d.material, (v) => { d.material = v; renderDiseno(); });
+    $("campo-ancho").classList.toggle("oculto", mat.anchos.length < 2);
+    chips($("anchos"), mat.anchos.map((a) => [a, a]), d.ancho, (v) => { d.ancho = v; renderDiseno(); });
+    swatches($("color1"), mat.colores, d.color1, false, (v) => { d.color1 = v; renderDiseno(); });
+    swatches($("color2"), mat.colores, d.color2, true, (v) => { d.color2 = v; renderDiseno(); });
+    $("preview").innerHTML = pulseraSVG(mat.colores[d.color1], d.color2 ? mat.colores[d.color2] : null, { fina: d.ancho === "1 mm" });
+    $("resumen").textContent = `${mat.nombre} ${d.ancho} · ${d.color1}${d.color2 ? " + " + d.color2 : ""}`;
+  }
+  renderDiseno();
+  $("agregar-per").onclick = () => {
+    const mat = C.MATERIALES[d.material];
+    carrito.push({
+      tipo: "personalizada", material: mat.nombre, ancho: d.ancho, color1: d.color1, color2: d.color2,
+      hex1: mat.colores[d.color1], hex2: d.color2 ? mat.colores[d.color2] : "",
+      muneca: $("muneca").value.trim(), idea: $("idea").value.trim(), cantidad: 1,
+    });
+    $("idea").value = "";
+    actualizar(); toast("Pulsera personalizada agregada");
+  };
+
+  // --- Carrito
+  function descItem(it) {
+    if (it.tipo === "estandar") return { titulo: it.nombre, det: "Modelo estándar" };
+    return {
+      titulo: "Personalizada",
+      det: [`${it.material} ${it.ancho}`, it.color1 + (it.color2 ? " + " + it.color2 : ""), it.muneca && "Muñeca: " + it.muneca, it.idea].filter(Boolean).join(" · "),
+    };
+  }
+  function miniItem(it) {
+    if (it.tipo === "estandar") { const m = C.ESTANDAR.find((x) => x.id === it.modelo); return imgModelo(m); }
+    return pulseraSVG(it.hex1, it.hex2 || null, { fina: it.ancho === "1 mm" });
+  }
+  const total = () => carrito.reduce((s, it) => s + API.precioItem(it), 0);
+  function actualizar() {
+    const n = carrito.reduce((s, it) => s + it.cantidad, 0);
+    $("barra").classList.toggle("oculto", n === 0);
+    $("barra-txt").textContent = `Ver pedido (${n})`;
+    $("barra-total").textContent = clp(total());
+    $("total").textContent = clp(total());
+    $("items").innerHTML = carrito.map((it, i) => {
+      const t = descItem(it);
+      return `<div class="item"><div class="mini">${miniItem(it)}</div>
+        <div><h4>${esc(t.titulo)}</h4><p>${esc(t.det)}</p><p class="precio">${clp(API.precioItem(it))}</p></div>
+        <div class="cant"><button type="button" data-i="${i}" data-d="-1" aria-label="Quitar uno">−</button><span>${it.cantidad}</span><button type="button" data-i="${i}" data-d="1" aria-label="Agregar uno">+</button></div></div>`;
+    }).join("");
+    if (n === 0) cerrar();
+  }
+  $("items").onclick = (e) => {
+    const b = e.target.closest("[data-i]"); if (!b) return;
+    const it = carrito[+b.dataset.i];
+    it.cantidad = Math.min(10, it.cantidad + +b.dataset.d);
+    if (it.cantidad <= 0) carrito.splice(+b.dataset.i, 1);
+    actualizar();
+  };
+
+  function abrir() { $("velo").classList.remove("oculto"); $("hoja").classList.remove("oculto"); document.body.style.overflow = "hidden"; }
+  function cerrar() { $("velo").classList.add("oculto"); $("hoja").classList.add("oculto"); document.body.style.overflow = ""; }
+  $("ver-pedido").onclick = abrir;
+  $("velo").onclick = cerrar;
+  $("seguir").onclick = cerrar;
+
+  // --- Enviar
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const err = $("error");
+    const nombre = $("nombre").value.trim();
+    let ig = $("ig").value.trim().replace(/^@+/, "");
+    if (!nombre) return mostrarError("Escribe tu nombre.");
+    if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return mostrarError("Escribe tu usuario de Instagram (solo letras, números, punto o guion bajo).");
+    err.classList.add("oculto");
+    const pedido = {
+      nombre, instagram: ig, whatsapp: $("wsp").value.trim(),
+      pago: document.querySelector("input[name=pago]:checked").value,
+      items: carrito.map(({ hex1, hex2, ...r }) => r),
+      web: $("web").value, // anti-spam
+    };
+    $("enviar").disabled = true; $("enviar").textContent = "Enviando…";
+    try {
+      const r = await API.crearPedido(pedido);
+      confirmar(r, pedido);
+    } catch (ex) {
+      mostrarError("No pudimos enviar tu pedido. Revisa tu conexión e inténtalo de nuevo, o escríbenos por DM.");
+    } finally {
+      $("enviar").disabled = false; $("enviar").textContent = "Enviar pedido";
+    }
+    function mostrarError(m) { err.textContent = m; err.classList.remove("oculto"); }
+  };
+  function mostrarError(m) { $("error").textContent = m; $("error").classList.remove("oculto"); }
+
+  function confirmar(r, pedido) {
+    const T = C.TRANSFERENCIA;
+    const dm = `https://ig.me/m/${encodeURIComponent(C.INSTAGRAM)}`;
+    $("paso-pedido").classList.add("oculto");
+    $("paso-ok").classList.remove("oculto");
+    $("paso-ok").innerHTML = `
+      <div class="check">✓</div>
+      <h2>¡Pedido recibido!</h2>
+      <p>Tu número de pedido es</p>
+      <div class="num">${esc(r.id)}</div>
+      <p>Total: <b class="precio">${clp(r.total)}</b></p>
+      ${pedido.pago === "Transferencia" ? `
+        <div class="datos"><b>Datos para transferir</b>
+          <dl><dt>Nombre</dt><dd>${esc(T.nombre)}</dd><dt>RUT</dt><dd>${esc(T.rut)}</dd><dt>Banco</dt><dd>${esc(T.banco)}</dd>
+          <dt>Cuenta</dt><dd>${esc(T.tipo)}</dd><dt>Número</dt><dd>${esc(T.numero)}</dd><dt>Correo</dt><dd>${esc(T.correo)}</dd>
+          <dt>Comentario</dt><dd>${esc(r.id)}</dd></dl>
+        </div>
+        <p style="font-size:14px">Envíanos el comprobante por DM con tu número de pedido.</p>` : `
+        <div class="datos">Pagas <b>${clp(r.total)}</b> en efectivo al retirar.</div>`}
+      <div class="retiro" style="text-align:left">📍 ${esc(C.RETIRO)}</div>
+      <a class="btn" href="${dm}" target="_blank" rel="noopener">Escribirnos por Instagram</a>
+      <button class="btn sec" type="button" id="nuevo">Hacer otro pedido</button>`;
+    $("nuevo").onclick = () => {
+      carrito = []; $("form").reset();
+      $("paso-ok").classList.add("oculto"); $("paso-pedido").classList.remove("oculto");
+      actualizar(); cerrar();
+    };
+  }
+
+  let tt;
+  function toast(m) {
+    let el = document.querySelector(".toast");
+    if (!el) { el = document.createElement("div"); el.className = "toast"; document.body.appendChild(el); }
+    el.textContent = m; el.style.opacity = 1;
+    clearTimeout(tt); tt = setTimeout(() => (el.style.opacity = 0), 1600);
+  }
+})();
+</script>
+</body>
+</html>

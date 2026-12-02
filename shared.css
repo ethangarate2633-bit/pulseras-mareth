@@ -1,0 +1,54 @@
+:root {
+  --burdeo: #7a1f2b;
+  --burdeo-2: #5e1621;
+  --crema: #faf5ef;
+  --papel: #fffdf9;
+  --dorado: #c9a24a;
+  --tinta: #2a1d1f;
+  --gris: #7d6f70;
+  --linea: #eadfd4;
+  --ok: #2e7d32;
+  --radio: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--crema);
+  color: var(--tinta);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.marca {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: .02em;
+}
+.logo {
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 2px solid var(--burdeo); background: var(--papel);
+  display: grid; place-items: center; text-align: center; line-height: 1;
+  box-shadow: 0 0 0 4px var(--papel), 0 0 0 5px var(--dorado);
+}
+.logo small { display: block; font-size: 6px; letter-spacing: .14em; color: var(--tinta); }
+.logo b { display: block; font-size: 12.5px; color: var(--burdeo); font-family: Georgia, serif; }
+.logo i { display: block; font-style: normal; font-size: 9px; color: var(--burdeo); }
+.btn {
+  border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 600;
+  background: var(--burdeo); color: #fff; transition: background .15s, transform .05s;
+}
+.btn:hover { background: var(--burdeo-2); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.sec { background: transparent; color: var(--burdeo); border: 1.5px solid var(--burdeo); }
+.btn.sec:hover { background: #7a1f2b10; }
+.campo { display: grid; gap: 6px; margin-bottom: 14px; }
+.campo label { font-size: 14px; font-weight: 600; }
+.campo .ayuda { font-size: 12px; color: var(--gris); }
+.campo input, .campo select, .campo textarea {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px solid var(--linea); background: #fff; outline: none;
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--burdeo); }
+.oculto { display: none !important; }
+.precio { font-variant-numeric: tabular-nums; }

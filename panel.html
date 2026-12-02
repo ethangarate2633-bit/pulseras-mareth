@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Pulseras Mareth</title>
+<meta name="theme-color" content="#7a1f2b">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: #f6f0ea; }
+  .top { background: var(--burdeo); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 5; }
+  .top .logo { width: 44px; height: 44px; box-shadow: none; border-color: #fff; }
+  .top .logo small { font-size: 5px; } .top .logo b { font-size: 10px; } .top .logo i { font-size: 6px; }
+  .top h1 { font-size: 18px; margin: 0; flex: 1; }
+  .vivo { font-size: 12px; display: flex; align-items: center; gap: 6px; opacity: .9; }
+  .vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #7CFC9A; box-shadow: 0 0 0 3px #7CFC9A44; }
+  .vivo.off::before { background: #ffb4a9; box-shadow: none; }
+  .top .btn { padding: 8px 14px; font-size: 13px; background: #ffffff22; }
+  main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; }
+  .kpi span { font-size: 12px; color: var(--gris); } .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filtros button { border: 1.5px solid var(--linea); background: #fff; border-radius: 999px; padding: 7px 13px; font-size: 13px; }
+  .filtros button[aria-pressed="true"] { background: var(--burdeo); color: #fff; border-color: var(--burdeo); }
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .ped { background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 14px; display: grid; gap: 10px; }
+  .ped.nuevo-flash { animation: flash 2.4s ease-out; }
+  @keyframes flash { 0%,30% { box-shadow: 0 0 0 4px var(--dorado); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .ped .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ped .id { font-weight: 800; font-size: 17px; }
+  .ped .hora { font-size: 12px; color: var(--gris); }
+  .ped .cliente { font-size: 14px; }
+  .ped .cliente a { color: var(--burdeo); font-weight: 600; }
+  .ped ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .ped li { font-size: 13px; background: #faf6f1; border-radius: 10px; padding: 8px 10px; }
+  .ped li b { font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eee; margin-left: 4px; }
+  .tag.per { background: #f6e7c8; color: #6b4e09; }
+  .ped .pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ped .total { font-weight: 700; }
+  .ped select { padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--linea); background: #fff; font-weight: 600; }
+  .e-Nuevo { border-left: 5px solid #d32f2f; }
+  .e-Pagado { border-left: 5px solid #f2a530; }
+  .e-Tejiendo { border-left: 5px solid #1f6fd1; }
+  .e-Listo { border-left: 5px solid #7b4bd1; }
+  .e-Entregado { border-left: 5px solid var(--ok); opacity: .75; }
+  .e-Cancelado { border-left: 5px solid #999; opacity: .55; }
+  .vacio { text-align: center; color: var(--gris); padding: 50px 0; }
+  .login { max-width: 360px; margin: 12vh auto; background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 26px; text-align: center; }
+  .login .logo { margin: 0 auto 14px; }
+  .aviso { background: #fff3cd; border: 1px solid #f0d68a; color: #6b5300; border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div id="v-login" class="login oculto">
+  <div class="logo"><div><small>PULSERAS</small><b>MARETH</b><i>—♡—</i></div></div>
+  <h2 class="marca" style="color:var(--burdeo);margin:0 0 16px">Panel de pedidos</h2>
+  <form id="f-login">
+    <div class="campo" style="text-align:left"><label for="clave">Clave del panel</label><input id="clave" type="password" autocomplete="current-password" required></div>
+    <p class="error oculto" id="login-err" style="color:#b3261e;font-size:13px"></p>
+    <button class="btn" style="width:100%">Entrar</button>
+  </form>
+</div>
+
+<div id="v-panel" class="oculto">
+  <div class="top">
+    <div class="logo"><div><small>PULSERAS</small><b>MARETH</b><i>—♡—</i></div></div>
+    <h1 class="marca">Pedidos</h1>
+    <span class="vivo" id="vivo">En vivo</span>
+    <button class="btn" id="sonido">🔔 Activar avisos</button>
+  </div>
+  <main>
+    <div class="aviso oculto" id="demo">Modo demo: abre la tienda (index.html) en otra pestaña de este navegador, haz un pedido y mira cómo aparece aquí al instante.</div>
+    <div class="resumen">
+      <div class="kpi"><span>Nuevos</span><b id="k-nuevos">0</b></div>
+      <div class="kpi"><span>Por entregar</span><b id="k-pend">0</b></div>
+      <div class="kpi"><span>Pulseras pendientes</span><b id="k-puls">0</b></div>
+      <div class="kpi"><span>Vendido (entregado)</span><b id="k-venta">$0</b></div>
+    </div>
+    <div class="filtros" id="filtros"></div>
+    <div class="lista" id="lista"></div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+(function () {
+  const C = window.MARETH, API = window.MarethAPI;
+  const $ = (id) => document.getElementById(id);
+  const clp = (n) => "$" + Number(n || 0).toLocaleString("es-CL");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ESTADOS = ["Nuevo", "Pagado", "Tejiendo", "Listo", "Entregado", "Cancelado"];
+  const INTERVALO = 5000; // ms entre consultas al servidor
+  let clave = sessionStorage.getItem("mareth_clave") || "";
+  let pedidos = [], conocidos = null, filtro = "Activos", avisos = false;
+
+  // --- Login
+  if (API.demo) { $("demo").classList.remove("oculto"); iniciar(); }
+  else if (clave) iniciar(); else $("v-login").classList.remove("oculto");
+
+  $("f-login").onsubmit = async (e) => {
+    e.preventDefault();
+    clave = $("clave").value;
+    try { await API.listar(clave); sessionStorage.setItem("mareth_clave", clave); $("v-login").classList.add("oculto"); iniciar(); }
+    catch { $("login-err").textContent = "Clave incorrecta o sin conexión."; $("login-err").classList.remove("oculto"); }
+  };
+
+  function iniciar() {
+    $("v-panel").classList.remove("oculto");
+    renderFiltros();
+    cargar();
+    setInterval(cargar, INTERVALO);
+    API.onCambioDemo(cargar);
+  }
+
+  // --- Avisos (sonido + notificación del navegador)
+  $("sonido").onclick = async () => {
+    avisos = true;
+    $("sonido").textContent = "🔔 Avisos activos";
+    if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    beep();
+  };
+  let ctx;
+  function beep() {
+    if (!avisos) return;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.18].forEach((t, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = i ? 1175 : 880; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.35);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
+    });
+  }
+  function notificar(p) {
+    beep();
+    if (avisos && "Notification" in window && Notification.permission === "granted") {
+      new Notification("Nuevo pedido " + p.id, { body: `${p.nombre} (@${p.instagram}) · ${clp(p.total)}` });
+    }
+    document.title = "🔴 Nuevo pedido · Mareth";
+  }
+  window.addEventListener("focus", () => (document.title = "Panel · Pulseras Mareth"));
+
+  // --- Datos
+  let cargando = false;
+  async function cargar() {
+    if (cargando) return; cargando = true;
+    try {
+      pedidos = await API.listar(clave);
+      $("vivo").classList.remove("off"); $("vivo").textContent = "En vivo";
+      const ids = new Set(pedidos.map((p) => p.id));
+      let nuevos = [];
+      if (conocidos) nuevos = pedidos.filter((p) => !conocidos.has(p.id));
+      conocidos = ids;
+      nuevos.forEach(notificar);
+      render(new Set(nuevos.map((p) => p.id)));
+    } catch (e) {
+      $("vivo").classList.add("off"); $("vivo").textContent = "Sin conexión";
+      if (String(e.message).includes("lave")) { sessionStorage.removeItem("mareth_clave"); location.reload(); }
+    } finally { cargando = false; }
+  }
+
+  function renderFiltros() {
+    const fs = ["Activos", ...ESTADOS, "Todos"];
+    $("filtros").innerHTML = fs.map((f) => `<button aria-pressed="${f === filtro}" data-f="${f}">${f}</button>`).join("");
+    $("filtros").onclick = (e) => { const b = e.target.closest("[data-f]"); if (!b) return; filtro = b.dataset.f; renderFiltros(); render(); };
+  }
+
+  function itemHTML(it) {
+    if (it.tipo === "personalizada") {
+      const det = [`${it.material} ${it.ancho}`, it.color1 + (it.color2 ? " + " + it.color2 : ""), it.muneca && "muñeca " + it.muneca].filter(Boolean).join(" · ");
+      return `<li><b>${it.cantidad}× Personalizada</b><span class="tag per">encargo</span><br>${esc(det)}${it.idea ? `<br><i>“${esc(it.idea)}”</i>` : ""}</li>`;
+    }
+    return `<li><b>${it.cantidad}× ${esc(it.nombre)}</b><span class="tag">estándar</span></li>`;
+  }
+
+  function render(flash) {
+    flash = flash || new Set();
+    const activos = (p) => !["Entregado", "Cancelado"].includes(p.estado);
+    $("k-nuevos").textContent = pedidos.filter((p) => p.estado === "Nuevo").length;
+    $("k-pend").textContent = pedidos.filter(activos).length;
+    $("k-puls").textContent = pedidos.filter(activos).reduce((s, p) => s + p.items.reduce((a, it) => a + Number(it.cantidad || 0), 0), 0);
+    $("k-venta").textContent = clp(pedidos.filter((p) => p.estado === "Entregado").reduce((s, p) => s + Number(p.total || 0), 0));
+
+    let lista = pedidos.slice().reverse();
+    if (filtro === "Activos") lista = lista.filter(activos);
+    else if (filtro !== "Todos") lista = lista.filter((p) => p.estado === filtro);
+
+    if (!lista.length) { $("lista").innerHTML = `<div class="vacio">No hay pedidos ${filtro === "Todos" ? "todavía" : "en “" + filtro + "”"}.</div>`; return; }
+    $("lista").innerHTML = lista.map((p) => {
+      const f = new Date(p.fecha);
+      const wsp = String(p.whatsapp || "").replace(/[^\d]/g, "");
+      return `<article class="ped e-${esc(p.estado)} ${flash.has(p.id) ? "nuevo-flash" : ""}">
+        <div class="cab"><span class="id">${esc(p.id)}</span><span class="hora">${f.toLocaleDateString("es-CL", { day: "2-digit", month: "short" })} · ${f.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}</span></div>
+        <div class="cliente"><b>${esc(p.nombre)}</b> · <a href="https://ig.me/m/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>
+          ${wsp ? ` · <a href="https://wa.me/${wsp}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div>
+        <ul>${p.items.map(itemHTML).join("")}</ul>
+        <div class="pie"><span><span class="total">${clp(p.total)}</span> · ${esc(p.pago)}</span>
+          <select data-id="${esc(p.id)}" aria-label="Estado del pedido ${esc(p.id)}">${ESTADOS.map((e) => `<option ${e === p.estado ? "selected" : ""}>${e}</option>`).join("")}</select></div>
+      </article>`;
+    }).join("");
+  }
+
+  $("lista").onchange = async (e) => {
+    const s = e.target.closest("select[data-id]"); if (!s) return;
+    const p = pedidos.find((x) => x.id === s.dataset.id);
+    const antes = p.estado; p.estado = s.value; render();
+    try { await API.cambiarEstado(clave, p.id, s.value); }
+    catch { p.estado = antes; render(); alert("No se pudo guardar el cambio. Revisa la conexión."); }
+  };
+})();
+</script>
+</body>
+</html>
