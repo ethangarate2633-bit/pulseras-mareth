@@ -69,7 +69,7 @@ window.MARETH = {
       desc: "Dos colores que se responden nudo a nudo. Banda redondeada con mucho ritmo." },
     { id: "escama",      nombre: "Escama",      foto: "img/cian.jpg",
       desc: "Nudos solapados uno sobre otro, como escamas. Con dos colores dibuja diagonales." },
-    { id: "pierrot",     nombre: "Pierrot",     foto: "",
+    { id: "pierrot",     nombre: "Pierrot",     foto: "img/pierrot.jpg",
       desc: "Banda plana de nudos pequeños y compactos en hileras paralelas. Sutil, pero con presencia." },
     { id: "ojo",         nombre: "Ojo",         foto: "img/ojo-blanca-negra.jpg",
       desc: "Fina y minimalista, con un nudo central que le da personalidad." },
@@ -86,6 +86,7 @@ window.MARETH = {
   ESTANDAR: [
     { id: "roja-azul",    nombre: "Pulsera de la U",   punto: "contrapunto", foto: "img/roja-azul.jpg",         colores: ["#c62828", "#1b2340"] },
     { id: "azul-blanca",  nombre: "Pulsera de la UC",  punto: "contrapunto", foto: "img/azul-blanca.jpg",       colores: ["#1f3a6b", "#f4f1ea"] },
+    { id: "colo-colo",    nombre: "Pulsera del Colo-Colo", punto: "pierrot", foto: "img/colo-colo.jpg",         colores: ["#f4f1ea", "#1c1c1c"] },
     { id: "cian",         nombre: "Escama cian",       punto: "escama",      foto: "img/cian.jpg",              colores: ["#2a8f95", "#2a8f95"] },
     { id: "roja",         nombre: "Espiga roja",       punto: "espiga",      foto: "img/roja.jpg",              colores: ["#b71c1c", "#b71c1c"] },
     { id: "negra-nudos",  nombre: "Mora negra",        punto: "mora",        foto: "img/negra-nudos.jpg",       colores: ["#1c1c1c", "#1c1c1c"] },
