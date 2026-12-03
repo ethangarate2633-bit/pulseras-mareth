@@ -45,7 +45,7 @@
       if (DEMO) {
         const p = demoLoad().find((x) => x.id === id && x.instagram.toLowerCase() === ig);
         if (!p) throw new Error("No encontramos un pedido con ese número e Instagram.");
-        return { ...p, items: p.items.map((it) => ({ cantidad: it.cantidad, nombre: it.nombre || "Personalizada: " + it.material + " " + it.ancho + ", " + it.color1 + (it.color2 ? " + " + it.color2 : "") })) };
+        return { ...p, items: p.items.map((it) => ({ cantidad: it.cantidad, nombre: it.nombre || "Personalizada: " + (it.punto ? "punto " + it.punto + ", " : "") + it.material + " " + it.ancho + ", " + it.color1 + (it.color2 ? " + " + it.color2 : "") })) };
       }
       const r = await fetch(C.API_URL + "?action=estado&id=" + encodeURIComponent(id) + "&ig=" + encodeURIComponent(ig));
       const data = await r.json();

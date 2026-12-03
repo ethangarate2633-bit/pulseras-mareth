@@ -6,7 +6,7 @@
 <title>Pulseras Mareth · Pedidos</title>
 <meta name="description" content="Pulseras hechas a mano. Pide la tuya y retírala en la USACH.">
 <meta name="theme-color" content="#7a1f2b">
-<link rel="stylesheet" href="shared.css?v=8">
+<link rel="stylesheet" href="shared.css?v=9">
 <style>
   main { max-width: 560px; margin: 0 auto; padding: 0 16px 120px; }
   header { text-align: center; padding: 28px 16px 8px; }
@@ -56,7 +56,14 @@
   .sw[aria-pressed="true"]::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
         color: #fff; font-weight: 700; text-shadow: 0 0 3px #000; }
   .sw.ninguno { background: repeating-linear-gradient(45deg,#fff 0 5px,#eee 5px 10px); }
-  .sw-label { font-size: 12px; color: var(--gris); }
+  .sw-label { font-size: 12px; color: var(--gris); font-weight: 400; }
+  .puntos { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x mandatory; }
+  .punto { flex: 0 0 92px; scroll-snap-align: start; border: 1.5px solid var(--linea); background: #fff; border-radius: 12px; padding: 0 0 6px; overflow: hidden; text-align: center; font-size: 13px; }
+  .punto .ph { display: grid; place-items: center; aspect-ratio: 1; background: linear-gradient(160deg,#fff,#f3e9de); margin-bottom: 5px; overflow: hidden; }
+  .punto .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .punto .ph svg { width: 92%; }
+  .punto[aria-pressed="true"] { border-color: var(--burdeo); box-shadow: 0 0 0 1.5px var(--burdeo); color: var(--burdeo); font-weight: 700; }
+  .punto-desc { font-size: 13px; color: var(--gris); margin: 2px 0 0; min-height: 2.6em; }
   .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
   /* Barra inferior */
@@ -139,6 +146,10 @@
       <div class="preview" id="preview"></div>
       <p class="resumen-diseno" id="resumen"></p>
 
+      <div class="campo"><label>Punto <span class="sw-label">(tipo de tejido)</span></label>
+        <div class="puntos" id="puntos"></div>
+        <p class="punto-desc" id="punto-desc"></p>
+      </div>
       <div class="campo"><label>Material</label><div class="chips" id="materiales"></div></div>
       <div class="campo" id="campo-ancho"><label>Grosor del hilo</label><div class="chips" id="anchos"></div></div>
       <div class="campo"><label>Color principal</label><div class="swatches" id="color1"></div></div>
@@ -198,9 +209,9 @@
   </div>
 </div>
 
-<script src="config.js?v=8"></script>
-<script src="api.js?v=8"></script>
-<script src="pulsera.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="api.js?v=9"></script>
+<script src="pulsera.js?v=9"></script>
 <script>
 (function () {
   const C = window.MARETH, API = window.MarethAPI;
@@ -233,12 +244,14 @@
   function imgModelo(m) {
     return m.foto ? `<img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy">` : pulseraSVG(m.colores[0], m.colores[1]);
   }
+  const PUNTOS = C.PUNTOS || [];
+  const nombrePunto = (id) => (PUNTOS.find((p) => p.id === id) || {}).nombre || "";
   $("grid").innerHTML = C.ESTANDAR.map((m) => `
     <article class="card">
       <div class="img">${imgModelo(m)}</div>
       <div class="info">
         <div><h3>${esc(m.nombre)}</h3>${m.nota ? `<p class="sub">${esc(m.nota)}</p>` : ""}</div>
-        <p class="cond">Estándar · hecha a mano, sin encargo previo</p>
+        <p class="cond">Punto ${esc(nombrePunto(m.punto))} · estándar, sin encargo previo</p>
         <div class="fila"><span class="precio">${clp(C.PRECIO_ESTANDAR)}</span>
         <button class="btn" data-id="${esc(m.id)}">Agregar</button></div>
       </div>
@@ -247,12 +260,12 @@
     const b = e.target.closest("button[data-id]"); if (!b) return;
     const m = C.ESTANDAR.find((x) => x.id === b.dataset.id);
     const ya = carrito.find((x) => x.tipo === "estandar" && x.modelo === m.id);
-    if (ya) ya.cantidad++; else carrito.push({ tipo: "estandar", modelo: m.id, nombre: m.nombre, cantidad: 1 });
+    if (ya) ya.cantidad++; else carrito.push({ tipo: "estandar", modelo: m.id, nombre: m.nombre, punto: nombrePunto(m.punto), cantidad: 1 });
     actualizar(); toast("Agregada: " + m.nombre);
   };
 
   // --- Diseño personalizado
-  const d = { material: "chino", ancho: "2 mm", color1: "Rojo", color2: "" };
+  const d = { punto: (PUNTOS[0] || {}).id || "", material: "chino", ancho: "2 mm", color1: "Rojo", color2: "" };
   function chips(cont, opciones, actual, onPick) {
     cont.innerHTML = opciones.map(([v, t]) => `<button type="button" class="chip" aria-pressed="${v === actual}" data-v="${esc(v)}">${esc(t)}</button>`).join("");
     cont.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) onPick(b.dataset.v); };
@@ -262,6 +275,15 @@
     h += Object.entries(colores).map(([n, hex]) => `<button type="button" class="sw" style="background:${hex}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${n === actual}" data-v="${esc(n)}"></button>`).join("");
     cont.innerHTML = h;
     cont.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) onPick(b.dataset.v); };
+  }
+  function renderPuntos() {
+    const cont = $("puntos"); if (!PUNTOS.length) { cont.closest(".campo").classList.add("oculto"); return; }
+    const mat = C.MATERIALES[d.material];
+    cont.innerHTML = PUNTOS.map((p) => `<button type="button" class="punto" aria-pressed="${p.id === d.punto}" data-v="${esc(p.id)}">
+      <span class="ph">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : pulseraSVG(mat.colores[d.color1], d.color2 ? mat.colores[d.color2] : null)}</span>${esc(p.nombre)}</button>`).join("");
+    cont.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { d.punto = b.dataset.v; renderDiseno(); } };
+    const sel = PUNTOS.find((p) => p.id === d.punto);
+    $("punto-desc").textContent = sel ? sel.desc : "";
   }
   function renderDiseno() {
     const mat = C.MATERIALES[d.material];
@@ -274,13 +296,14 @@
     swatches($("color1"), mat.colores, d.color1, false, (v) => { d.color1 = v; renderDiseno(); });
     swatches($("color2"), mat.colores, d.color2, true, (v) => { d.color2 = v; renderDiseno(); });
     $("preview").innerHTML = pulseraSVG(mat.colores[d.color1], d.color2 ? mat.colores[d.color2] : null, { fina: d.ancho === "1 mm" });
-    $("resumen").textContent = `${mat.nombre} ${d.ancho} · ${d.color1}${d.color2 ? " + " + d.color2 : ""}`;
+    $("resumen").textContent = `${nombrePunto(d.punto) ? "Punto " + nombrePunto(d.punto) + " · " : ""}${mat.nombre} ${d.ancho} · ${d.color1}${d.color2 ? " + " + d.color2 : ""}`;
+    const x = $("puntos").scrollLeft; renderPuntos(); $("puntos").scrollLeft = x;
   }
   renderDiseno();
   $("agregar-per").onclick = () => {
     const mat = C.MATERIALES[d.material];
     carrito.push({
-      tipo: "personalizada", material: mat.nombre, ancho: d.ancho, color1: d.color1, color2: d.color2,
+      tipo: "personalizada", punto: nombrePunto(d.punto), material: mat.nombre, ancho: d.ancho, color1: d.color1, color2: d.color2,
       hex1: mat.colores[d.color1], hex2: d.color2 ? mat.colores[d.color2] : "",
       muneca: $("muneca").value.trim(), idea: $("idea").value.trim(), cantidad: 1,
     });
@@ -290,10 +313,10 @@
 
   // --- Carrito
   function descItem(it) {
-    if (it.tipo === "estandar") return { titulo: it.nombre, det: "Modelo estándar" };
+    if (it.tipo === "estandar") return { titulo: it.nombre, det: "Modelo estándar" + (it.punto ? " · Punto " + it.punto : "") };
     return {
       titulo: "Personalizada",
-      det: [`${it.material} ${it.ancho}`, it.color1 + (it.color2 ? " + " + it.color2 : ""), it.muneca && "Muñeca: " + it.muneca, it.idea].filter(Boolean).join(" · "),
+      det: [it.punto && "Punto " + it.punto, `${it.material} ${it.ancho}`, it.color1 + (it.color2 ? " + " + it.color2 : ""), it.muneca && "Muñeca: " + it.muneca, it.idea].filter(Boolean).join(" · "),
     };
   }
   function miniItem(it) {

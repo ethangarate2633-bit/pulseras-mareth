@@ -57,19 +57,38 @@ window.MARETH = {
 
   // Condiciones que se muestran junto a cada precio
   CONDICION_ESTANDAR: "Modelo hecho a mano por mí, ya tejido (sin encargo previo). Por eso es más barato. Sujeto a disponibilidad.",
-  CONDICION_PERSONALIZADA: "Por encargo: tú eliges material, grosor y colores, y la tejo especialmente para ti. Encargo: +$500 sobre el precio estándar.",
+  CONDICION_PERSONALIZADA: "Por encargo: tú eliges el punto, material, grosor y colores, y la tejo especialmente para ti. Encargo: +$500 sobre el precio estándar.",
+
+  // Tipos de punto (tejido). Los 4 primeros tienen nombre en las publicaciones de Instagram.
+  // "foto": imagen de ejemplo en img/ (opcional).
+  PUNTOS: [
+    { id: "contrapunto", nombre: "Contrapunto", foto: "img/azul-blanca.jpg",
+      desc: "Dos colores que se responden nudo a nudo. Banda redondeada con mucho ritmo." },
+    { id: "escama",      nombre: "Escama",      foto: "img/cian.jpg",
+      desc: "Nudos solapados uno sobre otro, como escamas. Con dos colores dibuja diagonales." },
+    { id: "pierrot",     nombre: "Pierrot",     foto: "",
+      desc: "Banda plana de nudos pequeños y compactos en hileras paralelas. Sutil, pero con presencia." },
+    { id: "ojo",         nombre: "Ojo",         foto: "img/ojo-blanca-negra.jpg",
+      desc: "Fina y minimalista, con un nudo central que le da personalidad." },
+    { id: "espiga",      nombre: "Espiga",      foto: "img/roja.jpg",
+      desc: "Trenza delgada y redonda en forma de espiga. Discreta, para usar todos los días." },
+    { id: "mora",        nombre: "Mora",        foto: "img/negra-nudos.jpg",
+      desc: "Nudos en relieve agrupados como una mora. Textura llamativa y con volumen." },
+    { id: "marea",       nombre: "Marea",       foto: "img/blanca-ancha.jpg",
+      desc: "Banda ancha con diagonales que parecen olas. La más vistosa de todas." },
+  ],
 
   // Modelos estándar. Precio fijo PRECIO_ESTANDAR.
-  // "foto": imagen en la carpeta img/. "nota": aclaración opcional (ej. cuál de la foto).
+  // "punto": id de PUNTOS. "foto": imagen en img/. "nota": aclaración opcional (ej. cuál de la foto).
   ESTANDAR: [
-    { id: "roja-azul",    nombre: "Pulsera de la U",           foto: "img/roja-azul.jpg",         colores: ["#c62828", "#1b2340"] },
-    { id: "azul-blanca",  nombre: "Pulsera de la UC",          foto: "img/azul-blanca.jpg",       colores: ["#1f3a6b", "#f4f1ea"] },
-    { id: "cian",         nombre: "Tejida cian",               foto: "img/cian.jpg",              colores: ["#2a8f95", "#2a8f95"] },
-    { id: "roja",         nombre: "Delgada roja",              foto: "img/roja.jpg",              colores: ["#b71c1c", "#b71c1c"] },
-    { id: "negra-nudos",  nombre: "Nudos negra",               foto: "img/negra-nudos.jpg",       colores: ["#1c1c1c", "#1c1c1c"] },
-    { id: "ancha-blanca", nombre: "Ancha trenzada blanca",     foto: "img/blanca-ancha.jpg",      colores: ["#f4f1ea", "#f4f1ea"] },
-    { id: "ancha-azul",   nombre: "Ancha trenzada azul marino",foto: "img/ancha-azul-blanca.jpg", colores: ["#1b2340", "#1b2340"], nota: "La de la izquierda en la foto" },
-    { id: "ojo-blanca",   nombre: "Ojo blanca",                foto: "img/ojo-blanca-negra.jpg",  colores: ["#f4f1ea", "#f4f1ea"], nota: "La de la izquierda en la foto" },
-    { id: "ojo-negra",    nombre: "Ojo negra",                 foto: "img/ojo-blanca-negra.jpg",  colores: ["#1c1c1c", "#1c1c1c"], nota: "La de la derecha en la foto" },
+    { id: "roja-azul",    nombre: "Pulsera de la U",   punto: "contrapunto", foto: "img/roja-azul.jpg",         colores: ["#c62828", "#1b2340"] },
+    { id: "azul-blanca",  nombre: "Pulsera de la UC",  punto: "contrapunto", foto: "img/azul-blanca.jpg",       colores: ["#1f3a6b", "#f4f1ea"] },
+    { id: "cian",         nombre: "Escama cian",       punto: "escama",      foto: "img/cian.jpg",              colores: ["#2a8f95", "#2a8f95"] },
+    { id: "roja",         nombre: "Espiga roja",       punto: "espiga",      foto: "img/roja.jpg",              colores: ["#b71c1c", "#b71c1c"] },
+    { id: "negra-nudos",  nombre: "Mora negra",        punto: "mora",        foto: "img/negra-nudos.jpg",       colores: ["#1c1c1c", "#1c1c1c"] },
+    { id: "ancha-blanca", nombre: "Marea blanca",      punto: "marea",       foto: "img/blanca-ancha.jpg",      colores: ["#f4f1ea", "#f4f1ea"] },
+    { id: "ancha-azul",   nombre: "Marea azul marino", punto: "marea",       foto: "img/ancha-azul-blanca.jpg", colores: ["#1b2340", "#1b2340"], nota: "La de la izquierda en la foto" },
+    { id: "ojo-blanca",   nombre: "Ojo blanca",        punto: "ojo",         foto: "img/ojo-blanca-negra.jpg",  colores: ["#f4f1ea", "#f4f1ea"], nota: "La de la izquierda en la foto" },
+    { id: "ojo-negra",    nombre: "Ojo negra",         punto: "ojo",         foto: "img/ojo-blanca-negra.jpg",  colores: ["#1c1c1c", "#1c1c1c"], nota: "La de la derecha en la foto" },
   ],
 };

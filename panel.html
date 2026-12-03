@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Panel · Pulseras Mareth</title>
 <meta name="theme-color" content="#7a1f2b">
-<link rel="stylesheet" href="shared.css?v=8">
+<link rel="stylesheet" href="shared.css?v=9">
 <style>
   body { background: #f6f0ea; }
   .top { background: var(--burdeo); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 5; }
@@ -84,8 +84,8 @@
   </main>
 </div>
 
-<script src="config.js?v=8"></script>
-<script src="api.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="api.js?v=9"></script>
 <script>
 (function () {
   const C = window.MARETH, API = window.MarethAPI;
@@ -173,10 +173,10 @@
 
   function itemHTML(it) {
     if (it.tipo === "personalizada") {
-      const det = [`${it.material} ${it.ancho}`, it.color1 + (it.color2 ? " + " + it.color2 : ""), it.muneca && "muñeca " + it.muneca].filter(Boolean).join(" · ");
+      const det = [it.punto && "Punto " + it.punto, `${it.material} ${it.ancho}`, it.color1 + (it.color2 ? " + " + it.color2 : ""), it.muneca && "muñeca " + it.muneca].filter(Boolean).join(" · ");
       return `<li><b>${it.cantidad}× Personalizada</b><span class="tag per">encargo</span><br>${esc(det)}${it.idea ? `<br><i>“${esc(it.idea)}”</i>` : ""}</li>`;
     }
-    return `<li><b>${it.cantidad}× ${esc(it.nombre)}</b><span class="tag">estándar</span></li>`;
+    return `<li><b>${it.cantidad}× ${esc(it.nombre)}</b><span class="tag">estándar</span>${it.punto ? `<br>Punto ${esc(it.punto)}` : ""}</li>`;
   }
 
   function render(flash) {
