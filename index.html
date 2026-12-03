@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pulseras Mareth · Pedidos</title>
-<meta name="description" content="Pulseras hechas a mano. Pide la tuya y retírala en la USACH.">
+<meta name="description" content="Pulseras hechas a mano. Pide la tuya en línea y coordinamos la entrega.">
 <meta name="theme-color" content="#7a1f2b">
-<link rel="stylesheet" href="shared.css?v=9">
+<link rel="stylesheet" href="shared.css?v=10">
 <style>
   main { max-width: 560px; margin: 0 auto; padding: 0 16px 120px; }
   header { text-align: center; padding: 28px 16px 8px; }
@@ -44,7 +44,15 @@
   .panel { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 18px; }
   .preview { aspect-ratio: 16/10; background: linear-gradient(160deg,#fff,#f3e9de); border-radius: 12px;
              display: grid; place-items: center; margin-bottom: 8px; }
-  .preview svg { width: 78%; }
+  .preview > svg { width: 78%; }
+  .preview { position: relative; overflow: hidden; }
+  .preview.con-foto { aspect-ratio: 1; }
+  .preview .grande { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .preview .tus-colores { position: absolute; right: 8px; bottom: 8px; width: 34%; background: #fffdf9f2; border-radius: 10px;
+                          padding: 4px 6px 6px; text-align: center; font-size: 11px; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  .preview .tus-colores svg { display: block; width: 100%; }
+  .foto-nota { text-align: center; font-size: 12px; color: var(--gris); margin: 0 0 4px; }
+  .plazo { color: var(--burdeo) !important; font-weight: 600; }
   .resumen-diseno { text-align: center; font-size: 13px; color: var(--gris); margin: 0 0 18px; min-height: 1.2em; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 1.5px solid var(--linea); background: #fff; border-radius: 999px; padding: 9px 14px; font-size: 14px; }
@@ -124,7 +132,8 @@
   <header>
     <div class="logo"><div><small>PULSERAS</small><b>MARETH</b><i>—♡—</i></div></div>
     <h1 class="marca">Pulseras Mareth</h1>
-    <p>Hechas a mano · Retiro en la USACH</p>
+    <p>Hechas a mano · Entrega coordinada por Instagram</p>
+    <p class="plazo">🗓️ <span id="plazo-top"></span></p>
     <p class="ver-pedido"><a href="pedido.html">¿Ya hiciste un pedido? Revisa su estado →</a></p>
     <div id="demo" class="demo oculto">Modo demo: los pedidos solo se guardan en este navegador.</div>
   </header>
@@ -144,6 +153,7 @@
     <div class="condicion"><b>Personalizada · <span class="precio" id="c-per-p"></span></b><span id="c-per"></span></div>
     <div class="panel">
       <div class="preview" id="preview"></div>
+      <p class="foto-nota" id="foto-nota"></p>
       <p class="resumen-diseno" id="resumen"></p>
 
       <div class="campo"><label>Punto <span class="sw-label">(tipo de tejido)</span></label>
@@ -180,18 +190,18 @@
       <div class="total"><span>Total</span><span class="precio" id="total"></span></div>
 
       <form id="form" novalidate>
-        <div class="retiro">📍 <span id="retiro-txt"></span></div>
+        <div class="retiro">📍 <span id="retiro-txt"></span><br>🗓️ <b id="plazo-form"></b></div>
         <div class="campo"><label for="nombre">Tu nombre</label><input id="nombre" required maxlength="60" autocomplete="name"></div>
         <div class="campo">
           <label for="ig">Tu Instagram</label>
           <input id="ig" required maxlength="40" placeholder="@tuusuario" autocapitalize="off" autocorrect="off">
-          <span class="ayuda">Te escribiremos por DM para coordinar el retiro.</span>
+          <span class="ayuda">Te escribiremos por DM para coordinar la entrega.</span>
         </div>
         <div class="campo"><label for="wsp">WhatsApp <span class="sw-label">(opcional)</span></label><input id="wsp" type="tel" maxlength="20" placeholder="+56 9 …"></div>
         <div class="campo">
           <label>Pago</label>
           <div class="pago-info">
-            <b>💳 Pago por transferencia, antes del retiro</b>
+            <b>💳 Pago por transferencia, antes de la entrega</b>
             Al enviar tu pedido te mostramos los datos para transferir. Tu pedido <b>se confirma cuando recibamos el comprobante</b> por DM de Instagram.
           </div>
           <div class="pago-efectivo">
@@ -209,9 +219,9 @@
   </div>
 </div>
 
-<script src="config.js?v=9"></script>
-<script src="api.js?v=9"></script>
-<script src="pulsera.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="api.js?v=10"></script>
+<script src="pulsera.js?v=10"></script>
 <script>
 (function () {
   const C = window.MARETH, API = window.MarethAPI;
@@ -225,6 +235,7 @@
   $("p-per").textContent = clp(C.PRECIO_PERSONALIZADA);
   $("p-per2").textContent = clp(C.PRECIO_PERSONALIZADA);
   $("retiro-txt").textContent = C.RETIRO;
+  $("plazo-top").textContent = $("plazo-form").textContent = C.ENTREGA;
   $("c-est-p").textContent = clp(C.PRECIO_ESTANDAR);
   $("c-per-p").textContent = clp(C.PRECIO_PERSONALIZADA);
   $("c-est").textContent = C.CONDICION_ESTANDAR;
@@ -295,7 +306,16 @@
     chips($("anchos"), mat.anchos.map((a) => [a, a]), d.ancho, (v) => { d.ancho = v; renderDiseno(); });
     swatches($("color1"), mat.colores, d.color1, false, (v) => { d.color1 = v; renderDiseno(); });
     swatches($("color2"), mat.colores, d.color2, true, (v) => { d.color2 = v; renderDiseno(); });
-    $("preview").innerHTML = pulseraSVG(mat.colores[d.color1], d.color2 ? mat.colores[d.color2] : null, { fina: d.ancho === "1 mm" });
+    // Foto grande del punto elegido, con el dibujo de los colores en una esquina
+    const pt = PUNTOS.find((p) => p.id === d.punto) || {};
+    const dibujo = pulseraSVG(mat.colores[d.color1], d.color2 ? mat.colores[d.color2] : null, { fina: d.ancho === "1 mm" });
+    $("preview").classList.toggle("con-foto", !!pt.foto);
+    $("preview").innerHTML = pt.foto
+      ? `<img class="grande" src="${esc(pt.foto)}" alt="Ejemplo del punto ${esc(pt.nombre)}"><div class="tus-colores">${dibujo}Tus colores</div>`
+      : dibujo;
+    $("foto-nota").textContent = pt.foto
+      ? `Foto de ejemplo del punto ${pt.nombre}. Los colores los eliges tú.`
+      : `Aún no tenemos foto del punto ${pt.nombre || "elegido"}: el dibujo solo muestra tus colores.`;
     $("resumen").textContent = `${nombrePunto(d.punto) ? "Punto " + nombrePunto(d.punto) + " · " : ""}${mat.nombre} ${d.ancho} · ${d.color1}${d.color2 ? " + " + d.color2 : ""}`;
     const x = $("puntos").scrollLeft; renderPuntos(); $("puntos").scrollLeft = x;
   }
@@ -398,7 +418,7 @@
           <dt>Cuenta</dt><dd>${esc(T.tipo)}</dd><dt>Número</dt><dd>${esc(T.numero)}</dd><dt>Correo</dt><dd>${esc(T.correo)}</dd>
           <dt>Comentario</dt><dd>${esc(r.id)}</dd></dl>
         </div>`}
-      <div class="retiro" style="text-align:left">📍 ${esc(C.RETIRO)}</div>
+      <div class="retiro" style="text-align:left">📍 ${esc(C.RETIRO)}<br>🗓️ <b>${esc(C.ENTREGA)}</b></div>
       <a class="btn" href="${dm}" target="_blank" rel="noopener">Enviar comprobante por Instagram</a>
       <a class="btn sec" href="pedido.html?id=${encodeURIComponent(r.id)}&ig=${encodeURIComponent(pedido.instagram)}">Ver el estado de mi pedido</a>
       <p style="font-size:12px;color:var(--gris);margin:6px 0 0">Guarda ese link o anota tu número de pedido para revisar en qué va.</p>

@@ -6,7 +6,7 @@
 <title>Ver mi pedido · Pulseras Mareth</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#7a1f2b">
-<link rel="stylesheet" href="shared.css?v=9">
+<link rel="stylesheet" href="shared.css?v=10">
 <style>
   main { max-width: 520px; margin: 0 auto; padding: 24px 16px 60px; }
   header { text-align: center; margin-bottom: 20px; }
@@ -70,8 +70,8 @@
   <a class="volver" href="./">← Volver a la tienda</a>
 </main>
 
-<script src="config.js?v=9"></script>
-<script src="api.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="api.js?v=10"></script>
 <script>
 (function () {
   const C = window.MARETH, API = window.MarethAPI;
@@ -86,7 +86,7 @@
     Nuevo: ["Esperando tu pago", "Aún no confirmamos tu transferencia. Cuando la hagas, envíanos el comprobante por DM con tu número de pedido."],
     Pagado: ["¡Pago recibido!", "Tu pedido está confirmado. Pronto empezamos a tejer tu pulsera."],
     Tejiendo: ["Estamos tejiendo tu pulsera", "Tu pulsera se está haciendo a mano. Te avisamos cuando esté lista."],
-    Listo: ["¡Tu pulsera está lista!", "Escríbenos por DM para coordinar el retiro en la USACH."],
+    Listo: ["¡Tu pulsera está lista!", "Escríbenos por DM para coordinar la entrega."],
     Entregado: ["Pedido entregado", "¡Gracias por tu compra! Esperamos que te encante tu pulsera. 💌"],
     Cancelado: ["Pedido cancelado", "Este pedido fue cancelado. Si crees que es un error, escríbenos por DM."],
   };
@@ -107,7 +107,7 @@
     $("resultado").innerHTML = `<div class="caja">
       <div class="cab"><b>${esc(p.id)}</b><span>${isNaN(f) ? "" : f.toLocaleDateString("es-CL", { day: "numeric", month: "long" })}</span></div>
       ${p.estado !== "Cancelado" ? `<ol class="pasos">${PASOS.map((s, i) => `<li class="${i <= idx ? "hecho" : ""}">${NOMBRE_PASO[s]}</li>`).join("")}</ol>` : ""}
-      <div class="mensaje m-${esc(p.estado)}"><b>${esc(titulo)}</b>${esc(texto)}</div>
+      <div class="mensaje m-${esc(p.estado)}"><b>${esc(titulo)}</b>${esc(texto)}${["Nuevo", "Pagado", "Tejiendo"].includes(p.estado) ? `<br>🗓️ ${esc(C.ENTREGA)}` : ""}</div>
       ${p.estado === "Nuevo" ? datosTransferencia(p) : ""}
       <ul class="items">${(p.items || []).map((it) => `<li>${Number(it.cantidad) || 1}× ${esc(it.nombre)}</li>`).join("")}</ul>
       <div class="total"><span>Total</span><span class="precio">${clp(p.total)}</span></div>

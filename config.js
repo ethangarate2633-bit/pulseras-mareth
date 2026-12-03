@@ -14,7 +14,10 @@ window.MARETH = {
   PRECIO_ESTANDAR: 2500,
   PRECIO_PERSONALIZADA: 3000,
 
-  RETIRO: "Retiro en la USACH. Coordinamos lugar y hora por DM de Instagram.",
+  RETIRO: "Coordinamos el lugar y la hora de entrega por DM de Instagram.",
+
+  // Plazo de entrega que se muestra en la tienda, al confirmar y en "Ver mi pedido"
+  ENTREGA: "Entrega en 5 días hábiles desde que confirmamos tu pago.",
 
   // Datos de transferencia que se muestran al final si la clienta elige transferencia.
   // ⚠️ Completa con tus datos reales.

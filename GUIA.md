@@ -55,7 +55,7 @@ Los avisos por **correo** ya funcionan desde el paso 2. Para que otra persona ta
 - Abre el panel y pulsa **🔔 Activar avisos** para escuchar un sonido con cada pedido nuevo.
 - Cada pedido también llega a tu Gmail al instante, aunque no tengas el panel abierto (activa las notificaciones de la app Gmail en tu celular).
 - Cambia el estado del pedido: **Nuevo → Pagado → Tejiendo → Listo → Entregado**.
-- Toca el @ de la clienta para abrir su DM y coordinar el retiro en la USACH.
+- Toca el @ de la clienta para abrir su DM y coordinar la entrega.
 - La Google Sheet guarda todos los pedidos, así que tienes un respaldo y puedes sacar cuentas.
 
 ## Más adelante
